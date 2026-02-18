@@ -1,0 +1,264 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////////
+// USERS
+//////////////////////////////////////////////////////
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  password     String
+  name         String
+  avatar       String?
+  joinDate     DateTime?
+  isAdmin      Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  isBlocked    Boolean  @default(false)
+  blockReason  String?
+  blockedAt    DateTime?
+  lastLogin    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// SONGS
+//////////////////////////////////////////////////////
+
+model Song {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  title             String
+  artist            String
+  album             String?
+  genre             String?
+  duration          String?
+  durationInSeconds Int
+  plays             Int      @default(0)
+  uploadedBy        String   @db.ObjectId
+  uploadedAt        DateTime @default(now())
+  filePath          String
+  fileSize          Int?
+  mimeType          String?
+  bitrate           String?
+  isPremium         Boolean  @default(false)
+  isExplicit        Boolean  @default(false)
+  tags              String[]
+  description       String?
+  coverArtUrl       String?
+  coverColor        String?
+  lyrics            String?
+  isActive          Boolean  @default(true)
+  deletedAt         DateTime?
+  deletedBy         String?  @db.ObjectId
+  lastModifiedBy    String?  @db.ObjectId
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// PLAYLISTS
+//////////////////////////////////////////////////////
+
+model Playlist {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  name          String
+  description   String?
+  color         String?
+  songIds       String[] @db.ObjectId
+  totalSongs    Int      @default(0)
+  totalDuration Int      @default(0)
+  isPublic      Boolean  @default(false)
+  isShared      Boolean  @default(false)
+  sharedWith    String[] @db.ObjectId
+  coverImage    String?
+  plays         Int      @default(0)
+  deletedAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// FAVORITES
+//////////////////////////////////////////////////////
+
+model Favorite {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @unique @db.ObjectId
+  songIds        String[] @db.ObjectId
+  totalFavorites Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// USER SETTINGS
+//////////////////////////////////////////////////////
+
+model UserSettings {
+  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId               String   @unique @db.ObjectId
+  theme                String   @default("light")
+  autoPlayNext         Boolean  @default(true)
+  shuffleByDefault     Boolean  @default(false)
+  repeatMode           String   @default("all")
+  audioQuality         String   @default("320kbps")
+  volume               Int      @default(75)
+  equalizerPreset      String?
+  bass                 Int?
+  treble               Int?
+  mid                  Int?
+  notificationsEnabled Boolean  @default(true)
+  emailNotifications   Boolean  @default(false)
+  showExplicitContent  Boolean  @default(true)
+  language             String   @default("en")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// PLAY HISTORY
+//////////////////////////////////////////////////////
+
+model PlayHistory {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  songIds   String[] @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// UPLOADED FILES
+//////////////////////////////////////////////////////
+
+model UploadedFile {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  fileName       String
+  originalFileName String?
+  fileSize       Int
+  mimeType       String
+  uploadStatus   String   @default("pending")
+  uploadProgress Int      @default(0)
+  storagePath    String?
+  processingError String?
+  songId         String?  @db.ObjectId
+  isArchived     Boolean  @default(false)
+  archivedAt     DateTime?
+  uploadedAt     DateTime @default(now())
+  processedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// SOCIAL AUTH
+//////////////////////////////////////////////////////
+
+model SocialAuth {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId             String   @db.ObjectId
+  provider           String
+  providerId         String
+  providerEmail      String?
+  providerName       String?
+  accessToken        String?
+  refreshToken       String?
+  accessTokenExpires DateTime?
+  picture            String?
+  firstName          String?
+  lastName           String?
+  locale             String?
+  connectedAt        DateTime @default(now())
+  disconnectedAt     DateTime?
+  isActive           Boolean  @default(true)
+  lastUsedAt         DateTime?
+  updatedAt          DateTime @updatedAt
+
+  @@unique([provider, providerId])
+}
+
+//////////////////////////////////////////////////////
+// ADMIN LOGS
+//////////////////////////////////////////////////////
+
+model AdminLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  adminId    String   @db.ObjectId
+  actionType String
+  targetType String
+  targetId   String?  @db.ObjectId
+  changes    String?
+  reason     String?
+  status     String
+  ipAddress  String?
+  userAgent  String?
+  timestamp  DateTime @default(now())
+  createdAt  DateTime @default(now())
+}
+
+//////////////////////////////////////////////////////
+// SYSTEM STATS
+//////////////////////////////////////////////////////
+
+model SystemStat {
+  id                     String   @id @default(auto()) @map("_id") @db.ObjectId
+  date                   DateTime @unique
+  totalUsers             Int
+  activeUsers            Int
+  newUsersCount          Int
+  totalSongs             Int
+  totalPlaylists         Int
+  totalPlays             Int
+  averagePlaysPerSong    Float?
+  storageUsed            Int?
+  averageSessionDuration Int?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+//////////////////////////////////////////////////////
+// NOTIFICATIONS
+//////////////////////////////////////////////////////
+
+model Notification {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  type        String
+  title       String
+  message     String
+  isRead      Boolean  @default(false)
+  relatedId   String?  @db.ObjectId
+  relatedType String?
+  actionUrl   String?
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+  expiresAt   DateTime?
+}
+
+//////////////////////////////////////////////////////
+// REPORTS
+//////////////////////////////////////////////////////
+
+model Report {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  reportedBy  String   @db.ObjectId
+  reportType  String
+  reportedId  String   @db.ObjectId
+  reason      String
+  description String?
+  status      String   @default("pending")
+  handledBy   String?  @db.ObjectId
+  handledAt   DateTime?
+  resolution  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
