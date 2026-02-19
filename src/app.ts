@@ -26,15 +26,15 @@ app.use(
 app.use(express.json());
 app.use(morgan("dev"));
 
-app.use("/api/auth", authRoutes);
-app.use("/api/songs", songRoutes);
-app.use("/api/playlists", playlistRoutes);
-app.use("/api/favorites", favoriteRoutes);
-app.use("/api/history", historyRoutes);
-app.use("/api/settings", settingsRoutes);
-app.use("/api/upload", uploadRoutes);
-app.use("/api/profile", profileRoutes);
-app.use("/api/user", userRoutes);
+app.use("/auth", authRoutes);
+app.use("/songs", songRoutes);
+app.use("/playlists", playlistRoutes);
+app.use("/favorites", favoriteRoutes);
+app.use("/history", historyRoutes);
+app.use("/settings", settingsRoutes);
+app.use("/upload", uploadRoutes);
+app.use("/profile", profileRoutes);
+app.use("/user", userRoutes);
 
 app.get("/", (_req, res) => {
   res.send("🎧 Dhwani Backend Running");
