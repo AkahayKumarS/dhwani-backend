@@ -16,18 +16,24 @@ const upload_routes_1 = __importDefault(require("./routes/upload.routes"));
 const profile_routes_1 = __importDefault(require("./routes/profile.routes"));
 const user_routes_1 = __importDefault(require("./routes/user.routes"));
 const app = (0, express_1.default)();
-app.use((0, cors_1.default)());
+app.use((0, cors_1.default)({
+    origin: [
+        "http://localhost:4173", // local dev
+        process.env.FRONTEND_URL,
+    ],
+    credentials: true,
+}));
 app.use(express_1.default.json());
 app.use((0, morgan_1.default)("dev"));
-app.use("/api/auth", auth_routes_1.default);
-app.use("/api/songs", song_routes_1.default);
-app.use("/api/playlists", playlist_routes_1.default);
-app.use("/api/favorites", favorite_routes_1.default);
-app.use("/api/history", history_routes_1.default);
-app.use("/api/settings", settings_routes_1.default);
-app.use("/api/upload", upload_routes_1.default);
-app.use("/api/profile", profile_routes_1.default);
-app.use("/api/user", user_routes_1.default);
+app.use("/auth", auth_routes_1.default);
+app.use("/songs", song_routes_1.default);
+app.use("/playlists", playlist_routes_1.default);
+app.use("/favorites", favorite_routes_1.default);
+app.use("/history", history_routes_1.default);
+app.use("/settings", settings_routes_1.default);
+app.use("/upload", upload_routes_1.default);
+app.use("/profile", profile_routes_1.default);
+app.use("/user", user_routes_1.default);
 app.get("/", (_req, res) => {
     res.send("🎧 Dhwani Backend Running");
 });

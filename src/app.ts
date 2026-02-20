@@ -16,7 +16,7 @@ const app = express();
 app.use(
   cors({
     origin: [
-      "http://localhost:4173", // local dev
+      "http://localhost:8080", // local dev
       process.env.FRONTEND_URL as string, // production frontend
     ],
     credentials: true,
